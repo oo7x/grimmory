@@ -172,6 +172,7 @@ function clearedProgressFields(source: BookProgressSource): Partial<Book> {
     pdfProgress: undefined,
     cbxProgress: undefined,
     audiobookProgress: undefined,
+    djvuProgress: undefined,
   };
 }
 

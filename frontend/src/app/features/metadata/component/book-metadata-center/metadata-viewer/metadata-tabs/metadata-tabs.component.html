@@ -208,7 +208,7 @@
                           [pTooltip]="t('streamingReaderTooltip')"
                           tooltipPosition="top"
                           (onClick)="readBook(currentBook, {streaming: true})" />
-                      } @else if (currentBook.primaryFile.bookType && ['PDF', 'FB2', 'MOBI', 'AZW3', 'CBX'].includes(currentBook.primaryFile.bookType)) {
+                      } @else if (currentBook.primaryFile.bookType && ['PDF', 'FB2', 'MOBI', 'AZW3', 'CBX', 'DJVU'].includes(currentBook.primaryFile.bookType)) {
                         <p-button
                           icon="pi pi-book"
                           size="small"
@@ -289,7 +289,7 @@
                             [pTooltip]="t('streamingReaderTooltip')"
                             tooltipPosition="top"
                             (onClick)="readBook(currentBook, {bookType: format.bookType, streaming: true})" />
-                        } @else if (format.bookType && ['PDF', 'FB2', 'MOBI', 'AZW3', 'CBX'].includes(format.bookType)) {
+                        } @else if (format.bookType && ['PDF', 'FB2', 'MOBI', 'AZW3', 'CBX', 'DJVU'].includes(format.bookType)) {
                           <p-button
                             icon="pi pi-book"
                             size="small"

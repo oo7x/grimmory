@@ -30,6 +30,7 @@ describe('BookNavigationService', () => {
     ['AZW3', '/ebook-reader/book/7'],
     ['CBX', '/cbx-reader/book/7'],
     ['AUDIOBOOK', '/audiobook-player/book/7'],
+    ['DJVU', '/djvu-reader/book/7'],
   ] as const)('opens %s books in the matching reader', (bookType, route) => {
     const service = createService();
 
@@ -52,5 +53,13 @@ describe('BookNavigationService', () => {
     service.readBook({id: 7, primaryFile: {bookType: 'EPUB'}}, {streaming: true});
 
     expect(navigate).toHaveBeenCalledWith(['/ebook-reader/book/7'], {queryParams: {streaming: true}});
+  });
+
+  it('opens a DJVU alternative format in the DJVU reader', () => {
+    const service = createService();
+
+    service.readBook({id: 7, primaryFile: {bookType: 'EPUB'}}, {bookType: 'DJVU'});
+
+    expect(navigate).toHaveBeenCalledWith(['/djvu-reader/book/7'], {queryParams: {bookType: 'DJVU'}});
   });
 });

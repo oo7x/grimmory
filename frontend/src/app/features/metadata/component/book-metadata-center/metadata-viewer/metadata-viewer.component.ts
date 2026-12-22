@@ -165,7 +165,7 @@ export class MetadataViewerComponent {
     }
 
     const readableAlternatives = book.alternativeFormats?.filter(f =>
-      f.bookType && ['PDF', 'EPUB', 'FB2', 'MOBI', 'AZW3', 'CBX', 'AUDIOBOOK'].includes(f.bookType)
+      f.bookType && ['PDF', 'EPUB', 'FB2', 'MOBI', 'AZW3', 'CBX', 'DJVU', 'AUDIOBOOK'].includes(f.bookType)
     ) ?? [];
     const uniqueAltTypes = [...new Set(readableAlternatives.map(f => f.bookType))];
 
@@ -935,6 +935,9 @@ export class MetadataViewerComponent {
     }
     if (book.audiobookProgress?.percentage != null) {
       return book.audiobookProgress.percentage;
+    }
+    if (book.djvuProgress?.percentage != null) {
+      return book.djvuProgress.percentage;
     }
     return null;
   }
