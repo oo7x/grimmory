@@ -37,7 +37,7 @@
 
 | Category | Formats |
 | :--- | :--- |
-| eBooks | EPUB, MOBI, AZW, AZW3, FB2 |
+| eBooks | EPUB, MOBI, AZW, AZW3, FB2, DJVU, DJV |
 | Documents | PDF |
 | Comics | CBZ, CBR, CB7 |
 | Audiobooks | M4B, M4A, MP3, OPUS |

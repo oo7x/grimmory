@@ -79,6 +79,11 @@
     background-color: rgb(236 72 153 / 10%);
   }
 
+  &.book-type-djvu {
+    color: var(--book-type-djvu-color);
+    background-color: rgb(217 119 6 / 10%);
+  }
+
   &.book-type-mobi {
     color: var(--book-type-mobi-color);
     background-color: rgb(99 102 241 / 10%);
