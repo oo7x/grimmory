@@ -425,6 +425,77 @@ class BookFileAttachmentServiceTest {
         }
 
         @Test
+        @DisplayName("Keeps source filename when it is already at the destination")
+        void attachWithFileMove_sourceAlreadyAtDestination_keepsName() throws IOException {
+            BookEntity target = createBook(1L);
+            createBookFile(10L, target, "book.epub", "shared_dir", true, false);
+
+            BookEntity source = createBook(2L);
+            BookFileEntity sourceFile = createBookFile(20L, source, "book.pdf", "shared_dir", true, false);
+            sourceFile.setBookType(BookFileType.PDF);
+
+            when(bookRepository.findByIdWithBookFiles(1L)).thenReturn(Optional.of(target));
+            when(bookRepository.findByIdWithBookFiles(2L)).thenReturn(Optional.of(source));
+            setupGetUpdatedBookMocks(1L, target);
+            setupFileMoveStubs(target, "shared_dir/{title}");
+
+            AttachBookFileResponse result = service.attachBookFiles(1L, List.of(2L), true);
+
+            assertEquals("book.pdf", sourceFile.getFileName());
+            assertSame(target, sourceFile.getBook());
+            assertTrue(Files.exists(tempDir.resolve("shared_dir/book.pdf")));
+            assertFalse(Files.exists(tempDir.resolve("shared_dir/book_1.pdf")));
+            assertEquals(List.of(2L), result.deletedSourceBookIds());
+        }
+
+        @Test
+        @DisplayName("Adds suffix when an unrelated file occupies the destination")
+        void attachWithFileMove_unrelatedFileAtDestination_addsSuffix() throws IOException {
+            BookEntity target = createBook(1L);
+            createBookFile(10L, target, "book.epub", "target_dir", true, false);
+            Files.writeString(tempDir.resolve("target_dir/book.pdf"), "unrelated");
+
+            BookEntity source = createBook(2L);
+            BookFileEntity sourceFile = createBookFile(20L, source, "book.pdf", "source_dir", true, false);
+            sourceFile.setBookType(BookFileType.PDF);
+
+            when(bookRepository.findByIdWithBookFiles(1L)).thenReturn(Optional.of(target));
+            when(bookRepository.findByIdWithBookFiles(2L)).thenReturn(Optional.of(source));
+            setupGetUpdatedBookMocks(1L, target);
+            setupFileMoveStubs(target, "target_dir/{title}");
+
+            service.attachBookFiles(1L, List.of(2L), true);
+
+            assertEquals("book_1.pdf", sourceFile.getFileName());
+            assertEquals("unrelated", Files.readString(tempDir.resolve("target_dir/book.pdf")));
+        }
+
+        @Test
+        @DisplayName("Keeps target's secondary filename when only the primary needs organizing")
+        void attachWithFileMove_targetSecondaryAlreadyAtPattern_keepsName() throws IOException {
+            BookEntity target = createBook(1L);
+            target.setMetadata(BookMetadataEntity.builder().bookId(1L).title("book").build());
+            BookFileEntity primary = createBookFile(10L, target, "old.epub", "target_dir", true, false);
+            BookFileEntity secondary = createBookFile(11L, target, "book.pdf", "target_dir", true, false);
+            secondary.setBookType(BookFileType.PDF);
+
+            BookEntity source = createBook(2L);
+            BookFileEntity sourceFile = createBookFile(20L, source, "source.mobi", "source_dir", true, false);
+            sourceFile.setBookType(BookFileType.MOBI);
+
+            when(bookRepository.findByIdWithBookFiles(1L)).thenReturn(Optional.of(target));
+            when(bookRepository.findByIdWithBookFiles(2L)).thenReturn(Optional.of(source));
+            setupGetUpdatedBookMocks(1L, target);
+            setupFileMoveStubs(target, "target_dir/{title}");
+
+            service.attachBookFiles(1L, List.of(2L), true);
+
+            assertEquals("book.epub", primary.getFileName());
+            assertEquals("book.pdf", secondary.getFileName());
+            assertEquals("book.mobi", sourceFile.getFileName());
+        }
+
+        @Test
         @DisplayName("Adds suffix when same extension already exists")
         void attachWithFileMove_sameExtension_addsSuffix() throws IOException {
             BookEntity target = createBook(1L);

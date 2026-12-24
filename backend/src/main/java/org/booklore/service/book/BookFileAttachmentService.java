@@ -236,7 +236,7 @@ public class BookFileAttachmentService {
 
                     String resolvedPath = PathPatternResolver.resolvePattern(targetBook, existingFile, fileNamingPattern);
                     String newFileName = Paths.get(resolvedPath).getFileName().toString();
-                    newFileName = resolveFilenameConflict(targetDirectory, newFileName);
+                    newFileName = resolveFilenameConflict(targetDirectory, newFileName, currentPath);
                     Path destinationPath = FileUtils.resolvePathWithinBase(
                             targetDirectory,
                             newFileName
@@ -300,7 +300,7 @@ public class BookFileAttachmentService {
                     }
                     extensionCounts.merge(extension, 1, Integer::sum);
 
-                    newFileName = resolveFilenameConflict(targetDirectory, newFileName);
+                    newFileName = resolveFilenameConflict(targetDirectory, newFileName, sourceFilePath);
 
                     Path destinationPath = FileUtils.resolvePathWithinBase(
                             targetDirectory,
@@ -405,9 +405,9 @@ public class BookFileAttachmentService {
         return book;
     }
 
-    private String resolveFilenameConflict(Path targetDirectory, String originalFileName) {
+    private String resolveFilenameConflict(Path targetDirectory, String originalFileName, Path currentPath) {
         Path targetPath = targetDirectory.resolve(originalFileName);
-        if (!Files.exists(targetPath)) {
+        if (isAvailable(targetPath, currentPath)) {
             return originalFileName;
         }
 
@@ -428,13 +428,19 @@ public class BookFileAttachmentService {
             newFileName = baseName + "_" + counter + extension;
             targetPath = targetDirectory.resolve(newFileName);
             counter++;
-        } while (Files.exists(targetPath) && counter < 1000);
+        } while (!isAvailable(targetPath, currentPath) && counter < 1000);
 
         if (counter >= 1000) {
             throw ApiError.GENERIC_BAD_REQUEST.createException("Could not resolve filename conflict for: " + originalFileName);
         }
 
         return newFileName;
+    }
+
+    /** A file already sitting at its own destination does not conflict with itself. */
+    private boolean isAvailable(Path targetPath, Path currentPath) {
+        return !Files.exists(targetPath)
+                || targetPath.toAbsolutePath().normalize().equals(currentPath.toAbsolutePath().normalize());
     }
 
     private String getFileExtension(String fileName) {
