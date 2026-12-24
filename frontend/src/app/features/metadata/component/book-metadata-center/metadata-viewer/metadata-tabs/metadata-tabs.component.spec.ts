@@ -29,7 +29,7 @@ describe('MetadataTabsComponent default tab selection', () => {
     TestBed.resetTestingModule();
   });
 
-  function createFixture(seriesName?: string): ComponentFixture<MetadataTabsComponent> {
+  function createFixture(seriesName?: string, overrides: Partial<Book> = {}): ComponentFixture<MetadataTabsComponent> {
     TestBed.configureTestingModule({
       imports: [
         MetadataTabsComponent,
@@ -65,6 +65,7 @@ describe('MetadataTabsComponent default tab selection', () => {
       metadata: {bookId: 21, title: 'Test Book', authors: [], seriesName},
       alternativeFormats: [],
       supplementaryFiles: [],
+      ...overrides,
     } satisfies Book);
     fixture.detectChanges();
 
@@ -76,6 +77,19 @@ describe('MetadataTabsComponent default tab selection', () => {
     const component = fixture.componentInstance;
 
     expect(component.activeTab()).toBe('series');
+  });
+
+  it('offers to read primary and alternative DJVU files', () => {
+    const djvu = {bookId: 21, bookType: 'DJVU' as const, fileName: 'scan.djvu'};
+    const fixture = createFixture(undefined, {
+      primaryFile: {id: 1, ...djvu},
+      alternativeFormats: [{id: 2, ...djvu}],
+    });
+    fixture.componentInstance.activeTab.set('files');
+    fixture.detectChanges();
+
+    const host: HTMLElement = fixture.nativeElement;
+    expect(host.querySelectorAll('.pi-book')).toHaveLength(2);
   });
 });
 

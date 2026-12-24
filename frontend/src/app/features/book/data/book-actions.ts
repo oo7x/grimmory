@@ -53,6 +53,8 @@ export function bookGrimmoryProgress(
       return book.cbxProgress?.percentage ?? null;
     case 'AUDIOBOOK':
       return book.audiobookProgress?.percentage ?? null;
+    case 'DJVU':
+      return book.djvuProgress?.percentage ?? null;
     default:
       return null;
   }

@@ -1,0 +1,74 @@
+<div class="djvu-reader">
+  <header class="djvu-header">
+    <div class="header-left">
+      @if (isOpen()) {
+        <button type="button" class="icon-btn" data-testid="previous-page" [disabled]="page() <= 1"
+                [title]="'readerDjvu.previousPage' | transloco"
+                [attr.aria-label]="'readerDjvu.previousPage' | transloco"
+                (click)="goToPage(page() - 1)">
+          <app-reader-icon name="chevron-left" [size]="18" />
+        </button>
+        <input #pageInput class="page-input" data-testid="page-input" type="text" inputmode="numeric"
+               [value]="page()"
+               [attr.aria-label]="'readerDjvu.goToPage' | transloco"
+               (focus)="pageInput.select()"
+               (change)="onPageEntered(pageInput)" />
+        @if (totalPages(); as total) {
+          <span class="total-pages" data-testid="total-pages">{{ 'readerDjvu.totalPages' | transloco: {total: total} }}</span>
+        }
+        <button type="button" class="icon-btn" data-testid="next-page" [disabled]="page() === totalPages()"
+                [title]="'readerDjvu.nextPage' | transloco"
+                [attr.aria-label]="'readerDjvu.nextPage' | transloco"
+                (click)="goToPage(page() + 1)">
+          <app-reader-icon name="chevron-right" [size]="18" />
+        </button>
+      }
+    </div>
+
+    <span class="book-title">{{ title() || ('readerDjvu.untitled' | transloco) }}</span>
+
+    <div class="header-right">
+      @if (isOpen()) {
+        <button type="button" class="icon-btn" data-testid="zoom-out"
+                [title]="'readerDjvu.zoomOut' | transloco"
+                [attr.aria-label]="'readerDjvu.zoomOut' | transloco"
+                (click)="zoomOut()">
+          <app-reader-icon name="minus" [size]="18" />
+        </button>
+        <span class="zoom-level" data-testid="zoom-level">{{ zoomPercent() }}%</span>
+        <button type="button" class="icon-btn" data-testid="zoom-in"
+                [title]="'readerDjvu.zoomIn' | transloco"
+                [attr.aria-label]="'readerDjvu.zoomIn' | transloco"
+                (click)="zoomIn()">
+          <app-reader-icon name="plus" [size]="18" />
+        </button>
+        <button type="button" class="icon-btn" data-testid="fit-width"
+                [title]="'readerDjvu.fitWidth' | transloco"
+                [attr.aria-label]="'readerDjvu.fitWidth' | transloco"
+                (click)="fitWidth()">
+          <app-reader-icon name="fit-width" [size]="18" />
+        </button>
+      }
+      <button type="button" class="icon-btn" data-testid="close-reader"
+              [title]="'readerDjvu.closeReader' | transloco"
+              [attr.aria-label]="'readerDjvu.closeReader' | transloco"
+              (click)="closeReader()">
+        <app-reader-icon name="close" [size]="20" />
+      </button>
+    </div>
+  </header>
+
+  <!-- Always rendered: the engine needs its host element before the document opens -->
+  <div #viewerHost class="viewer-host"></div>
+
+  @if (isLoading()) {
+    <div class="reader-overlay" data-testid="loading">
+      <p-progressSpinner strokeWidth="3" />
+      <span>{{ 'readerDjvu.loading' | transloco }}</span>
+    </div>
+  } @else if (errorMessage(); as error) {
+    <div class="reader-overlay" data-testid="error">
+      <span>{{ error }}</span>
+    </div>
+  }
+</div>

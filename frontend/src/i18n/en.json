@@ -3660,6 +3660,20 @@
       "reviews": "Public Reviews"
     }
   },
+  "readerDjvu": {
+    "loading": "Loading book...",
+    "untitled": "Untitled",
+    "closeReader": "Close reader",
+    "previousPage": "Previous page",
+    "nextPage": "Next page",
+    "goToPage": "Go to page",
+    "totalPages": "of {{ total }}",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out",
+    "fitWidth": "Fit width",
+    "failedToOpen": "Could not open this DjVu file.",
+    "failedToLoadViewer": "Could not load the DjVu viewer."
+  },
   "readerAudiobook": {
     "loading": "Loading audiobook...",
     "untitled": "Untitled",

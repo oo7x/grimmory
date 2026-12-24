@@ -58,6 +58,35 @@ describe('BookCardComponent', () => {
     return host.querySelector<HTMLElement>('[data-testid="progress"] i')?.style.width;
   }
 
+  function readButton(book: BookSummary): HTMLButtonElement | null {
+    fixture.componentRef.setInput('book', book);
+    fixture.detectChanges();
+    const buttons = host.querySelectorAll<HTMLButtonElement>('[data-testid="overlay"] button');
+    // The overlay always has the menu button; a second one is the Read action
+    return buttons.length > 1 ? buttons[0] : null;
+  }
+
+  it('shows the read action for readable files', () => {
+    expect(readButton(makeBook())).not.toBeNull();
+  });
+
+  it('shows the read action for DJVU books', () => {
+    const djvu = {id: 10, bookId: 1, book: true, folderBased: false, bookType: 'DJVU' as const};
+    expect(readButton(makeBook({primaryFile: djvu}))).not.toBeNull();
+  });
+
+  it('hides the read action for books without a file', () => {
+    expect(readButton(makeBook({primaryFile: undefined}))).toBeNull();
+  });
+
+  it('shows the progress of a DJVU file', () => {
+    const djvu = {id: 10, bookId: 1, book: true, folderBased: false, bookType: 'DJVU' as const};
+    expect(progressWidth(makeBook({
+      primaryFile: djvu,
+      djvuProgress: {page: 12, percentage: 40},
+    }))).toBe('40%');
+  });
+
   it('shows the progress of the file it is showing', () => {
     expect(progressWidth(makeBook({
       epubProgress: {cfi: null, href: null, contentSourceProgressPercent: null, percentage: 30, ttsPositionCfi: null},

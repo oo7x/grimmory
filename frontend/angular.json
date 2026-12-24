@@ -52,6 +52,11 @@
                 "output": "/assets/embedpdf/"
               },
               {
+                "glob": "{*/*.wasm,LICENSE,THIRD_PARTY_NOTICES}",
+                "input": "node_modules/djvu-rs/",
+                "output": "/assets/djvu-rs/"
+              },
+              {
                 "glob": "**/*.svg",
                 "input": "node_modules/lucide-static/icons",
                 "output": "/assets/lucide/"
